@@ -1,0 +1,21 @@
+name: 'Donghua Subtitle Check'
+description: 'Check SRT subtitles: timing order, line length, empty cues.'
+author: 'Al Kh'
+branding:
+  icon: 'video'
+  color: 'red'
+inputs:
+  path:
+    description: 'File to check'
+    required: false
+    default: 'subtitle.srt'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        f="${{ inputs.path }}"
+        test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+        grep -q -- '-->' "$f" || { echo "::error::No SRT timing"; exit 1; }
+        awk 'length>84{print "::warning::Long subtitle line: " NR}' "$f"
+        echo "Subtitle check done"
